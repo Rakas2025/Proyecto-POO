@@ -1,0 +1,84 @@
+@startuml
+
+abstract class Empleado {
+    # idEmpleado: String
+    # nombre: String
+    # tarifaHora: double
+    # disponible: boolean
+    + {abstract} calcularCosteJornada(horas: int): double
+    + {abstract} mostrarFicha(): void
+    + {abstract} puedeAsignarseAProyecto(proyectosActuales: int): boolean
+}
+
+class DesarrolladorJunior {
+    - tutorAsignado: DesarrolladorSenior
+    - proyectoAsignado: ProyectoSoftware
+    + getProyectoAsignado(): ProyectoSoftware
+    + setProyectoAsignado(p: ProyectoSoftware): void
+    + calcularCosteJornada(horas: int): double
+    + mostrarFicha(): void
+    + puedeAsignarseAProyecto(proyectosActuales: int): boolean
+}
+
+class DesarrolladorSenior {
+    - plusEspecialidad: double
+    - listaProyectos: List<ProyectoSoftware>
+    + agregarProyecto(p: ProyectoSoftware): void
+    + calcularCosteJornada(horas: int): double
+    + mostrarFicha(): void
+    + puedeAsignarseAProyecto(proyectosActuales: int): boolean
+}
+
+class ProjectManager {
+    - plusGestion: double
+    - listaProyectosLiderados: List<ProyectoSoftware>
+    + agregarProyecto(p: ProyectoSoftware): void
+    + aprobarPresupuesto(): void
+    + evaluarRiesgoProyecto(): void
+    + calcularCosteJornada(horas: int): double
+    + mostrarFicha(): void
+    + puedeAsignarseAProyecto(proyectosActuales: int): boolean
+}
+
+class Tarea {
+    - codigo: String
+    - descripcion: String
+    - horasEstimadas: int
+    - horasReales: int
+    - estado: String
+    - empleadoAsignado: Empleado
+    + imputarHoras(horas: int): void
+    + asignarEmpleado(emp: Empleado): void
+    + getEstado(): String
+    + calcularCosteTarea(): double
+    + toString(): String
+}
+
+class ProyectoSoftware {
+    - nombreProyecto: String
+    - cliente: String
+    - presupuestoMaximo: double
+    - managerResponsable: ProjectManager
+    - equipoTrabajo: List<Empleado>
+    - listaTareas: List<Tarea>
+    + getNombreProyecto(): String
+    + agregarEmpleado(emp: Empleado): void
+    + agregarTarea(tarea: Tarea): void
+    + calcularCosteTotal(): double
+    + calcularProgreso(): double
+    + generarInforme(): void
+}
+
+' Herencia
+DesarrolladorJunior --|> Empleado
+DesarrolladorSenior --|> Empleado
+ProjectManager --|> Empleado
+
+' Relaciones estructurales
+ProyectoSoftware o--> "1" ProjectManager : managerResponsable >
+ProyectoSoftware o--> "0..*" Empleado : equipoTrabajo >
+ProyectoSoftware *--> "0..*" Tarea : listaTareas >
+Tarea --> "0..1" Empleado : empleadoAsignado >
+DesarrolladorJunior --> "0..1" DesarrolladorSenior : tutorAsignado >
+
+@enduml
